@@ -29,7 +29,7 @@ Untuk menyelesaikan proyek ini, saya membagi tahapannya menjadi beberapa milesto
 
 MVP (Minimum Viable Product) pada proyek kali ini adalah, memastikan program bisa mendeteksi semua fitur yang diperlukan seperti jarak, aktivitas, posisi pengguna lalu memberikan output seperti peringatan, bunyi dari buzzer, dan mencatat data dalam sekali sesi. 
 
-Fitur lanjutan yang akan saya tambahkan adalah penambahan database, dan alasan saya tidak memasukkannya ke dalam MVP karena masih kurangnya pengetahuan terhadap cakupan materi tersebut.
+Fitur lanjutan yang akan saya tambahkan adalah penambahan database, dan alasan saya tidak memasukkannya ke dalam MVP karena masih kurangnya pengetahuan terhadap cakupan materi tersebut. Saya berencana menambahkan AI Agent untuk meng automatisasikan program ini.
 
 3. Apa 
 
@@ -45,7 +45,7 @@ Perangkat yang dibutuhkan:
 - Resistor 
 - MQTT Client
 - Node-Red Dashboard
-- Thonny & MicroPython
+- Thonny & MicroPython / VS Code (Aku menggunakan VS Code)
 - Canva
 - Notes
 
@@ -86,3 +86,23 @@ Saat Wi-Fi atau broker clearsky.idv.tw terputus, ESP32 dan backend Python melaku
 Dokumentasi dan uji kasus:
 - [video/demo.mp4](video/demo.mp4)
 - ![Case Study](docs/studycase.png)
+
+8. Penggunaan AI
+
+Gemini:
+- Memberikan penjelasan proyek yang lebih jelas dan mendetail, serta membantu meninjau kembali detail yang sempat terlewat.
+- Membantu menyusun rencana proyek yang terstruktur.
+- Membuat diagram visual untuk arsitektur sistem, tabel topik (topics table), dan tabel pengkabelan (wiring table).
+- Menerjemahkan file README ke dalam beberapa bahasa (Indonesia, Inggris, dan Mandarin).
+- Membantu membuat takarir (subtitle) multibahasa saat proses pembuatan video.
+- Membantu melakukan debugging dan memperbaiki error selama pengembangan.
+
+Claude:
+- Membuat kode yang berkaitan dengan perangkat (device).
+- Menjelaskan alur dan fungsi dari kode yang dibuat.
+
+Modifikasi & Kontribusi Saya:
+- Menyesuaikan batas jangkauan aman (safe range) pada perangkat.
+- Mengubah dan menyesuaikan variabel pada kode.
+- Menyesuaikan parameter kode agar sesuai dengan kebutuhan proyek.
+- Melakukan modifikasi tambahan pada kode berdasarkan pemahaman teknis saya sendiri.

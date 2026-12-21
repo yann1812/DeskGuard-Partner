@@ -27,9 +27,9 @@ To complete this project, I broke the process down into several milestones:
 - M4: Build the code alongside the connected hardware, implement the logic, and connect to MQTT and Node-RED.
 - M5: Test the program and debug any issues.
 
-The MVP (Minimum Viable Product) for this project is ensuring the program can detect all required features—such as distance, activity, and user posture—produce outputs like alerts and buzzer sounds, and log data within a single session.
+The MVP (Minimum Viable Product) for this project is ensuring the program can detect all required features—such as distance, activity, and user posture produce outputs like alerts and buzzer sounds, and log data within a single session.
 
-The future feature I plan to add is database integration, and the reason I excluded it from the MVP is my limited knowledge of that topic so far.
+The future feature I plan to add is database integration, and the reason I excluded it from the MVP is my limited knowledge of that topic so far. I have a plan to add AI Agent to automatation the program
 
 3. What
 
@@ -45,7 +45,7 @@ Required hardware and tools:
 - Resistors
 - MQTT Client
 - Node-RED Dashboard
-- Thonny & MicroPython
+- Thonny & MicroPython / VS Code (I'm using VS Code)
 - Canva
 - Notes
 
@@ -86,3 +86,27 @@ When Wi-Fi or the `clearsky.idv.tw` broker disconnects, the ESP32 and Python bac
 Documentation and test cases:
 - [video/demo.mp4](video/demo.mp4)
 - ![Case Study](docs/studycase.png)
+
+6. Use & Run Guide
+
+7. Problem and Future Development
+
+8. Use of AI
+
+Gemini:
+- Provided clear, detailed explanations of the project and helped review overlooked details.
+- Assisted in creating a structured project plan.
+- Generated visual diagrams for the system architecture, topic tables, and wiring tables.
+- Translated the README into multiple languages (Indonesian, English, and Chinese).
+- Assisted in generating multilingual subtitles for the project video.
+- Helped debug and resolve errors encountered during development.
+
+Claude:
+- Generated the device-related code.
+- Explained the logic and structure of the generated code.
+
+My Modifications & Contributions:
+- Adjusted the safe operating range for the device.
+- Updated and customized code variables.
+- Fine-tuned code parameters to fit project requirements.
+- Implemented further code modifications based on my own technical knowledge.

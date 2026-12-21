@@ -1,0 +1,7 @@
+WIFI_SSID = "NAMA_WIFI"
+WIFI_PASSWORD = "PASSWORD_WIFI"
+
+BROKER = "mqtt.clearsky.idv.tw"
+PORT = 1883
+MQTT_USER = None      
+MQTT_PASSWORD = None  

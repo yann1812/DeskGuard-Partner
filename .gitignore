@@ -3,3 +3,11 @@
 
 # Ada Library Information
 *.ali
+
+# Credentials
+esp32/wifi_config.py
+.env
+
+# Python
+__pycache__/
+data/
