@@ -1,7 +1,10 @@
+# Virtual environment & uv
+.venv/
+
 # Object file
 *.o
 
-# Ada Library Information
+# Library Information
 *.ali
 
 # Credentials
@@ -10,4 +13,14 @@ esp32/wifi_config.py
 
 # Python
 __pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Project runtime data
 data/
+
+# OS files
+.DS_Store
+Thumbs.db
