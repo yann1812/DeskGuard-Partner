@@ -52,19 +52,19 @@ Required hardware and tools:
 Wiring Table:
 ![Wiring Table](docs/wiring_table.png)
 
-| Component | Component Pin / Signal | ESP32 GPIO / Pin | Voltage | Notes / Recommendations |
+| Component | Pin (Component) | ESP32 GPIO / Pin | Voltage | Notes & Recommendations |
 | :--- | :--- | :--- | :--- | :--- |
-| **HC-SR04 Ultrasonic** | `VCC` | `VIN (5V)` | `5.0 V` | Power supply from USB pin |
-| **HC-SR04 Ultrasonic** | `ECHO` | `GPIO 25` | `5.0 V → 3.3 V` | Voltage divider required (5V to 3.3V) |
-| **HC-SR04 Ultrasonic** | `TRIG` | `GPIO 26` | `3.3 V / 5.0 V` | Trigger pulse output |
-| **HC-SR04 Ultrasonic** | `GND` | `GND` | `0 V (Ground)` | Common ground |
+| **HC-SR04 Ultrasonic Sensor** | `VCC` | `VIN (5V)` | `5.0 V` | Power supply from USB pin |
+| **HC-SR04 Ultrasonic Sensor** | `ECHO` | `GPIO 25` | `5.0 V -> 3.3 V` | Voltage divider required (5V to 3.3V) |
+| **HC-SR04 Ultrasonic Sensor** | `TRIG` | `GPIO 26` | `3.3 V / 5.0 V` | Trigger pulse output |
+| **HC-SR04 Ultrasonic Sensor** | `GND` | `GND` | `0 V (Ground)` | Common ground |
 | **Passive Buzzer** | `VCC` | `3V3` | `3.3 V` | 3.3V power rail |
-| **Passive Buzzer** | `I/O (Signal)` | `GPIO 4` | `3.3 V` | PWM tone signal (Check active-low logic) |
+| **Passive Buzzer** | `I/O (Signal)` | `GPIO 4` | `3.3 V` | PWM tone signal (check active-low logic) |
 | **Passive Buzzer** | `GND` | `GND` | `0 V (Ground)` | Common ground |
-| **RGB LED** | `RED` | `GPIO 34` | `3.3 V` | Warning: GPIO 34 is Input-Only! (Use resistor) |
-| **RGB LED** | `GREEN` | `GPIO 35` | `3.3 V` | Warning: GPIO 35 is Input-Only! (Use resistor) |
-| **RGB LED** | `BLUE` | `GPIO 32` | `3.3 V` | Use current-limiting resistor |
-| **RGB LED** | `GND (-)` | `GND` | `0 V (Ground)` | Common cathode tied to ground |
+| **RGB LED Indicator** | `RED` | `GPIO 27` | `3.3 V` | Current-limiting resistor required |
+| **RGB LED Indicator** | `GREEN` | `GPIO 14` | `3.3 V` | Current-limiting resistor required |
+| **RGB LED Indicator** | `BLUE` | `GPIO 32` | `3.3 V` | Current-limiting resistor required |
+| **RGB LED Indicator** | `GND (-)` | `GND` | `0 V (Ground)` | Common cathode tied to ground |
 
 4. Where
 

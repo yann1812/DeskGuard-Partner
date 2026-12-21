@@ -61,8 +61,8 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 | **被動式蜂鳴器** | `VCC` | `3V3` | `3.3 V` | 3.3V 電源軌 |
 | **被動式蜂鳴器** | `I/O (信號)` | `GPIO 4` | `3.3 V` | PWM 音調信號（請確認 active-low 邏輯） |
 | **被動式蜂鳴器** | `GND` | `GND` | `0 V (Ground)` | 共地 |
-| **RGB LED** | `RED` | `GPIO 34` | `3.3 V` | 警告：GPIO 34 僅支援輸入！（請加電阻） |
-| **RGB LED** | `GREEN` | `GPIO 35` | `3.3 V` | 警告：GPIO 35 僅支援輸入！（請加電阻） |
+| **RGB LED** | `RED` | `GPIO 27` | `3.3 V` | 請使用限流電阻 |
+| **RGB LED** | `GREEN` | `GPIO 14` | `3.3 V` | 請使用限流電阻 |
 | **RGB LED** | `BLUE` | `GPIO 32` | `3.3 V` | 請使用限流電阻 |
 | **RGB LED** | `GND (-)` | `GND` | `0 V (Ground)` | 共陰極接至接地 |
 

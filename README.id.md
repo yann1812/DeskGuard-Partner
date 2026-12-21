@@ -61,8 +61,8 @@ Tabel Pengawatan:
 | **Buzzer Pasif** | `VCC` | `3V3` | `3.3 V` | Jalur daya 3.3V |
 | **Buzzer Pasif** | `I/O (Sinyal)` | `GPIO 4` | `3.3 V` | Sinyal nada PWM (Cek logika active-low) |
 | **Buzzer Pasif** | `GND` | `GND` | `0 V (Ground)` | Ground bersama |
-| **LED RGB** | `RED` | `GPIO 34` | `3.3 V` | Peringatan: GPIO 34 khusus input! (Gunakan resistor) |
-| **LED RGB** | `GREEN` | `GPIO 35` | `3.3 V` | Peringatan: GPIO 35 khusus input! (Gunakan resistor) |
+| **LED RGB** | `RED` | `GPIO 27` | `3.3 V` |  Gunakan resistor pembatas arus |
+| **LED RGB** | `GREEN` | `GPIO 17` | `3.3 V` |  Gunakan resistor pembatas arus |
 | **LED RGB** | `BLUE` | `GPIO 32` | `3.3 V` | Gunakan resistor pembatas arus |
 | **LED RGB** | `GND (-)` | `GND` | `0 V (Ground)` | Katoda bersama terhubung ke ground |
 
