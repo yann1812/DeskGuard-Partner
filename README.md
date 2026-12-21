@@ -4,83 +4,85 @@
 
 # DeskGuard Partner
 
-DeskGuard Partner adalah sebuah program mendeteksi pergerakan, jam terbang, dan aktivitas kita selama di depan laptop, lalu mendeteksi pergerakan yang berpotensi menyebabkan dampak negatif pada diri kita, lalu memberikan peringatan.
+DeskGuard Partner is a program that detects movement, screen time, and activity while using a laptop, identifies movements that could negatively affect us, and issues alerts.
 
-1. Kenapa
+1. Why
 
 (User Story)
-Sebagai [mahasiswa jurusan komputer], dengan spesifik AI, saya sadar bahwa saya menghabiskan banyak waktu saya di depan layar komputer. Banyak tugas, ujian, latihan, yang mengharuskan kita untuk  terus berada di depan layar. [Tapi, efek samping berada di depan layar sangat bisa merugikan kita, mulai dari kerusakan postur, gangguan penglihatan, sampai stress karena menatap layar terus-menerus]. Maka dari itu, saya ingin membuat perangkat yang [bisa mendeteksi jarak aman layar dengan mata, pengingat durasi screentime, dan fitur tambahan lain seperti mode fokus yang mendeteksi pergerakan mata, posisi pengguna, dan aktivitas pengguna]. 
+As a [computer science student], specifically in AI, I realize that I spend a lot of time in front of a computer screen. Many assignments, exams, and practice sessions require us to stay in front of the screen. [However, the side effects of spending time in front of a screen can be very harmful, ranging from posture issues and vision strain to stress from staring at the screen continuously.] Therefore, I want to build a device that [can detect a safe viewing distance between the screen and the eyes, remind me of screen time duration, and offer extra features such as a focus mode that detects eye movement, user posture, and user activity].
 
-2. Bagaimana
+2. How
 
-Tentu, kita butuh alur dan tahapan yang jelas agar pekerjaan kita tidak berantakan. Alur kerja dari perangkat yang ingin saya buat adalah sebagai berikut: 
-
-
-    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sesi, screen time, log CSV/JSON) & Node-RED Dashboard + Fitur Software-Only (deteksi gerak mata, mode fokus, posisi/aktivitas)
+Of course, we need a clear flow and stages so our work does not become messy. The workflow of the device I want to build is as follows:
 
 
-Untuk menyelesaikan proyek ini, saya membagi tahapannya menjadi beberapa milestone:
+    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sessions, screen time, CSV/JSON logs) & Node-RED Dashboard + Software-Only Features (eye movement detection, focus mode, posture/activity)
 
-- M1: Mendesain rencana, alur data, wiring perangkat, dan juga mendesain kode.
-- M2: Mencatat beberapa fitur, syarat, dan komponen yang wajib ada sesuai persyaratan proyek
-- M3: Merakit perangkat dan menghubungkannya dengan komputer, lalu mencoba dengan kode simpel terlebih dahulu.
-- M4: Membangun kode bersamaan perangkat yang sudah terhubung, membangun logika dan juga menyambungkan ke MQTT dan Node-Red
-- M5: Mencoba program dan melakukan debugging jika ada kesalahan.
 
-MVP (Minimum Viable Product) pada proyek kali ini adalah, memastikan program bisa mendeteksi semua fitur yang diperlukan seperti jarak, aktivitas, posisi pengguna lalu memberikan output seperti peringatan, bunyi dari buzzer, dan mencatat data dalam sekali sesi. 
+To complete this project, I broke the process down into several milestones:
 
-Fitur lanjutan yang akan saya tambahkan adalah penambahan database, dan alasan saya tidak memasukkannya ke dalam MVP karena masih kurangnya pengetahuan terhadap cakupan materi tersebut.
+- M1: Design the plan, data flow, device wiring, and code structure.
+- M2: List the required features, criteria, and mandatory components according to the project requirements.
+- M3: Assemble the hardware, connect it to the computer, and test with simple code first.
+- M4: Build the code alongside the connected hardware, implement the logic, and connect to MQTT and Node-RED.
+- M5: Test the program and debug any issues.
 
-3. Apa 
+The MVP (Minimum Viable Product) for this project is ensuring the program can detect all required features—such as distance, activity, and user posture—produce outputs like alerts and buzzer sounds, and log data within a single session.
 
-Perangkat yang dibutuhkan:
+The future feature I plan to add is database integration, and the reason I excluded it from the MVP is my limited knowledge of that topic so far.
+
+3. What
+
+Required hardware and tools:
 ![Exploded View](docs/exploded_view.png)
 - ESP32
 - HC-SR04
 - Buzzer
 - Breadboard
-- Kabel Jumper 
-- Kabel USB
-- LED RGB
-- Resistor 
+- Jumper Wires
+- USB Cable
+- RGB LED
+- Resistors
 - MQTT Client
-- Node-Red Dashboard
+- Node-RED Dashboard
 - Thonny & MicroPython
 - Canva
 - Notes
 
-Tabel Pengawatan: 
+Wiring Table:
 ![Wiring Table](docs/wiring_table.png)
 
-| Component | Component Pin / Signal | ESP32 Pin / Power | Notes / Direction |
-| :--- | :--- | :--- | :--- |
-| **HC-SR04 Ultrasonic** | `VCC` | `5V` | Daya sensor |
-| **HC-SR04 Ultrasonic** | `TRIG` / `ECHO` | `GPIO 25`, `GPIO 26` | Jalur jarak (sesuaikan urutan pin di `esp32/main.py`) |
-| **HC-SR04 Ultrasonic** | `GND` | `GND` | *Common ground* |
-| **Passive Buzzer** | `+` / Signal | `GPIO 4` | PWM *audio alert* |
-| **Passive Buzzer** | `-` / `GND` | `GND` | *Common ground* |
-| **RGB LED (Red)** | `R` | `GPIO 32` | Lewat resistor pembatas arus |
-| **RGB LED (Green)** | `G` | `GPIO 33` | Lewat resistor pembatas arus |
-| **RGB LED (Blue)** | `B` | `GPIO 27` | Lewat resistor pembatas arus |
-| **RGB LED** | Common (`CA` / `CC`) | `3V3` (CA) atau `GND` (CC) | Sesuaikan tipe *common anode* / *common cathode* |
+| Component | Component Pin / Signal | ESP32 GPIO / Pin | Voltage | Notes / Recommendations |
+| :--- | :--- | :--- | :--- | :--- |
+| **HC-SR04 Ultrasonic** | `VCC` | `VIN (5V)` | `5.0 V` | Power supply from USB pin |
+| **HC-SR04 Ultrasonic** | `ECHO` | `GPIO 25` | `5.0 V → 3.3 V` | Voltage divider required (5V to 3.3V) |
+| **HC-SR04 Ultrasonic** | `TRIG` | `GPIO 26` | `3.3 V / 5.0 V` | Trigger pulse output |
+| **HC-SR04 Ultrasonic** | `GND` | `GND` | `0 V (Ground)` | Common ground |
+| **Passive Buzzer** | `VCC` | `3V3` | `3.3 V` | 3.3V power rail |
+| **Passive Buzzer** | `I/O (Signal)` | `GPIO 4` | `3.3 V` | PWM tone signal (Check active-low logic) |
+| **Passive Buzzer** | `GND` | `GND` | `0 V (Ground)` | Common ground |
+| **RGB LED** | `RED` | `GPIO 34` | `3.3 V` | Warning: GPIO 34 is Input-Only! (Use resistor) |
+| **RGB LED** | `GREEN` | `GPIO 35` | `3.3 V` | Warning: GPIO 35 is Input-Only! (Use resistor) |
+| **RGB LED** | `BLUE` | `GPIO 32` | `3.3 V` | Use current-limiting resistor |
+| **RGB LED** | `GND (-)` | `GND` | `0 V (Ground)` | Common cathode tied to ground |
 
-4. Dimana
+4. Where
 
-Arsitektur dan tabel topik MQTT:
+Architecture and MQTT topic table:
 
 ![Architecture](docs/architecture.png)
 ![MQTT Topics](docs/mqtt_topics.png)
 [docs/topics.md](docs/topics.md)
 
-- Broker MQTT: mqtt.clearsky.idv.tw
-- Format topik: deskguard/115-1/D1529760/<device>
+- MQTT Broker: mqtt.clearsky.idv.tw
+- Topic format: deskguard/115-1/D1529760/<device>
 
-Pemilihan QoS 0/1 pada hcsr04 menyeimbangkan latensi pembacaan ultrasonik berkala dengan keandalan pengiriman, sedangkan QoS 1 dan retain aktif pada esp32 menjaga status terakhir tetap tersedia saat klien baru terhubung; perintah buzzer dan rgb memakai QoS 1 tanpa retain agar aksi sesaat tidak terulang otomatis setelah koneksi pulih.   
+Using QoS 0/1 on `hcsr04` balances periodic ultrasonic reading latency with delivery reliability, while QoS 1 and retain on `esp32` keep the latest state available when a new client connects; `buzzer` and `rgb` commands use QoS 1 without retain so transient actions do not replay automatically after reconnection.
 
-Saat Wi-Fi atau broker clearsky.idv.tw terputus, ESP32 dan backend Python melakukan penyambungan ulang bertahap serta memanfaatkan LWT/status retain untuk menandai kondisi luring, sementara pembacaan sensor yang gagal atau di luar jangkauan disaring dan log CSV/JSON diamankan lewat penanganan eksepsi serta penyangga lokal agar program tidak macet.   
+When Wi-Fi or the `clearsky.idv.tw` broker disconnects, the ESP32 and Python backend perform progressive reconnection and rely on LWT/retained status to indicate offline state, while invalid or out-of-range sensor readings are filtered and CSV/JSON logs are protected with exception handling and a local buffer so the program does not freeze.
 
-5. Pembuktian
+5. Proof
 
-Dokumentasi dan uji kasus:
+Documentation and test cases:
 - [video/demo.mp4](video/demo.mp4)
 - ![Case Study](docs/studycase.png)

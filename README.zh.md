@@ -52,17 +52,19 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 接線表：
 ![Wiring Table](docs/wiring_table.png)
 
-| Component | Component Pin / Signal | ESP32 Pin / Power | Notes / Direction |
-| :--- | :--- | :--- | :--- |
-| **HC-SR04 Ultrasonic** | `VCC` | `5V` | 感測器供電 |
-| **HC-SR04 Ultrasonic** | `TRIG` / `ECHO` | `GPIO 25`, `GPIO 26` | 測距線路（請在 `esp32/main.py` 確認腳位順序） |
-| **HC-SR04 Ultrasonic** | `GND` | `GND` | 共地 |
-| **Passive Buzzer** | `+` / Signal | `GPIO 4` | PWM 音效提醒 |
-| **Passive Buzzer** | `-` / `GND` | `GND` | 共地 |
-| **RGB LED (Red)** | `R` | `GPIO 32` | 經由限流電阻 |
-| **RGB LED (Green)** | `G` | `GPIO 33` | 經由限流電阻 |
-| **RGB LED (Blue)** | `B` | `GPIO 27` | 經由限流電阻 |
-| **RGB LED** | Common (`CA` / `CC`) | `3V3` (CA) or `GND` (CC) | 依共陽極／共陰極類型搭配 |
+| 元件 | 元件腳位 / 信號 | ESP32 GPIO / 腳位 | 電壓 | 備註 / 建議 |
+| :--- | :--- | :--- | :--- | :--- |
+| **HC-SR04 超音波測距感測器** | `VCC` | `VIN (5V)` | `5.0 V` | 由 USB 腳位供電 |
+| **HC-SR04 超音波測距感測器** | `ECHO` | `GPIO 25` | `5.0 V → 3.3 V` | 需使用分壓電路（5V 轉 3.3V） |
+| **HC-SR04 超音波測距感測器** | `TRIG` | `GPIO 26` | `3.3 V / 5.0 V` | 觸發脈衝輸出 |
+| **HC-SR04 超音波測距感測器** | `GND` | `GND` | `0 V (Ground)` | 共地 |
+| **被動式蜂鳴器** | `VCC` | `3V3` | `3.3 V` | 3.3V 電源軌 |
+| **被動式蜂鳴器** | `I/O (信號)` | `GPIO 4` | `3.3 V` | PWM 音調信號（請確認 active-low 邏輯） |
+| **被動式蜂鳴器** | `GND` | `GND` | `0 V (Ground)` | 共地 |
+| **RGB LED** | `RED` | `GPIO 34` | `3.3 V` | 警告：GPIO 34 僅支援輸入！（請加電阻） |
+| **RGB LED** | `GREEN` | `GPIO 35` | `3.3 V` | 警告：GPIO 35 僅支援輸入！（請加電阻） |
+| **RGB LED** | `BLUE` | `GPIO 32` | `3.3 V` | 請使用限流電阻 |
+| **RGB LED** | `GND (-)` | `GND` | `0 V (Ground)` | 共陰極接至接地 |
 
 4. 在哪裡
 
