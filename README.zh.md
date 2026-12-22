@@ -1,6 +1,6 @@
 # 115-1_FinalProject_D1529760_-郭彥均 
 
-[English](README.md) | [Bahasa Indonesia](README.en.md) | [繁體中文](README.zh.md)
+[English](README.md) | [Bahasa Indonesia](README.id.md) | [繁體中文](README.zh.md)
 
 # DeskGuard Partner
 
