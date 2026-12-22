@@ -73,11 +73,13 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 [docs/topics.md](docs/topics.md)
 
 - MQTT Broker: mqtt.clearsky.idv.tw
-- Topic format: deskguard/115-1/D1529760/<device>
+- Topic format: D1529760/aita/esp32<device>
 
-在 `hcsr04` 使用 QoS 0/1 可在週期性超音波讀取延遲與傳遞可靠性之間取得平衡，而 `esp32` 使用 QoS 1 與 retain 可讓新連線的用戶端取得最新狀態；`buzzer` 與 `rgb` 指令使用 QoS 1 且不設 retain，避免重新連線後自動重播短暫動作。
+HC-SR04 採用 QoS 0 且不設定「保留」（Retain）旗標：由於每秒都會傳送一筆讀值，因此遺失單一讀值並無大礙；此外，若有客戶端稍後才連線，絕不應將舊的讀值重新傳送給它。
 
-當 Wi-Fi 或 `clearsky.idv.tw` broker 斷線時，ESP32 與 Python 後端會進行漸進式重新連線，並仰賴 LWT／保留狀態標示離線；同時過濾無效或超出範圍的感測器讀值，並透過例外處理與本機緩衝保護 CSV/JSON 日誌，避免程式凍結。
+ESP32 則採用 QoS 1 並設定「保留」旗標：最新的「上線／離線」狀態必須確保能傳達給新連線的客戶端，因此 MQTT Broker 會將此狀態保留下來，並在客戶端訂閱時主動派送。
+
+Python 後端以 QoS 1 訂閱 HC-SR04 的主題；然而，訊息的實際 QoS 等級取決於「發布」與「訂閱」兩者中較低者，因此最終傳送的讀值將以 QoS 0 進行傳遞。
 
 5. 證明
 

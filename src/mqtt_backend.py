@@ -18,7 +18,7 @@ def on_connect(client, userdata, flags, reason_code, properties=None):
         print(f"MQTT connection refused: {reason_code}")
         return
     print("MQTT connected.")
-    client.subscribe(f"{PREFIX}/hcsr04", qos=1)
+    client.subscribe(f"{PREFIX}/sensor", qos=1)
 
 
 def on_message(client, userdata, msg):

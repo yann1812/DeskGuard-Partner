@@ -72,11 +72,13 @@ Architecture and MQTT topic table:
 [docs/topics.md](docs/topics.md)
 
 - MQTT Broker: mqtt.clearsky.idv.tw
-- Topic format: deskguard/115-1/D1529760/<device>
+- Topic format: D1529760/aita/esp32<device>
 
-Using QoS 0/1 on `hcsr04` balances periodic ultrasonic reading latency with delivery reliability, while QoS 1 and retain on `esp32` keep the latest state available when a new client connects; `buzzer` and `rgb` commands use QoS 1 without retain so transient actions do not replay automatically after reconnection.
+hcsr04 uses QoS 0 and no retain: a reading is sent every second, so losing one reading is harmless, and an old reading must never be replayed to a client that connects later.
 
-When Wi-Fi or the `clearsky.idv.tw` broker disconnects, the ESP32 and Python backend perform progressive reconnection and rely on LWT/retained status to indicate offline state, while invalid or out-of-range sensor readings are filtered and CSV/JSON logs are protected with exception handling and a local buffer so the program does not freeze.
+ESP32 uses QoS 1 and retain: the latest online/offline state must always reach a new client, so the broker keeps it and delivers it on subscribe.
+
+The Python backend subscribes to hcsr04 with QoS 1, but the effective QoS of a message is the lower of the publish and subscribe levels, so readings are delivered at QoS 0.
 
 5. Proof
 

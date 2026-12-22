@@ -27,11 +27,11 @@ def read_buzzer_state(alert_active: bool, pattern: str = "short_beep") -> dict[s
     return {"device": "buzzer", "action": "alert", "pattern": pattern}
 
 
-def read_rgb_state(status: str, brightness: float = 0.6) -> dict[str, Any]:
+def read_rgb_state(status: str, brightness: float = 0.9) -> dict[str, Any]:
     # Build the RGB LED payload: red = too close, blue = near, green = ok
     level = max(0.0, min(1.0, float(brightness)))
     palette = {
-        "too_close": ("blink", "red"),
+        "too_close": ("solid", "red"),
         "near": ("solid", "blue"),
         "ok": ("solid", "green"),
         "break_reminder": ("solid", "yellow"),

@@ -1,0 +1,336 @@
+[
+    {
+        "id": "afb2b6fe93056d24",
+        "type": "tab",
+        "label": "Flow 2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "936912d630f921cb",
+        "type": "mqtt in",
+        "z": "afb2b6fe93056d24",
+        "name": "",
+        "topic": "D1529760/aita/esp32/sensor",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "c233bb179d5d89c6",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 240,
+        "y": 260,
+        "wires": [
+            [
+                "9361cd6b55d6ce7d"
+            ]
+        ]
+    },
+    {
+        "id": "b2202682166a7a34",
+        "type": "mqtt in",
+        "z": "afb2b6fe93056d24",
+        "name": "",
+        "topic": "D1529760/aita/esp32/esp32",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "c233bb179d5d89c6",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 240,
+        "y": 340,
+        "wires": [
+            [
+                "2bdc7fec055f6478"
+            ]
+        ]
+    },
+    {
+        "id": "9361cd6b55d6ce7d",
+        "type": "function",
+        "z": "afb2b6fe93056d24",
+        "name": "Sensor",
+        "func": "let d = msg.payload;\nif (typeof d === \"string\") {\n    try { d = JSON.parse(d); } catch (e) { return null; }\n}\n\nconst status = d.status ?? \"invalid_reading\";\nconst distance = d.distance_cm ?? null;\nconst elapsedSec = Number(d.elapsed_sec ?? 0);\nconst elapsedMin = Number((elapsedSec / 60).toFixed(2));\nconst isRest = d.buzzer_action === \"rest_time\";\n\nconst alertText = isRest\n    ? \"REST TIME - 5s break\"\n    : d.buzzer_action === \"alert\"\n        ? \"TOO CLOSE - Continuous buzzer active\"\n        : \"Normal\";\n\nreturn [\n    { payload: status },                 // 1 -> text (Status)\n    { payload: elapsedMin, topic: \"Session (min)\" }, // 2 -> chart (Session)\n    { payload: distance },               // 3 -> gauge (Range / Distance)\n    {\n        payload: alertText,              // 4 -> template (Alert) & notification\n        rest_time: isRest,\n        rgb_color: d.rgb_color ?? \"off\",\n        buzzer_action: d.buzzer_action ?? \"off\",\n    },\n];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 220,
+        "wires": [
+            [
+                "3c1fbe3a64b4101e"
+            ],
+            [
+                "0ef7d14ba75ba9d6"
+            ],
+            [
+                "e8dbbf873bbed626"
+            ],
+            [
+                "656f3437cb4c5c60",
+                "37eb7de0ca8770fc"
+            ]
+        ]
+    },
+    {
+        "id": "2bdc7fec055f6478",
+        "type": "function",
+        "z": "afb2b6fe93056d24",
+        "name": "Status Device",
+        "func": "let d = msg.payload;\nif (typeof d === \"string\") {\n    try { d = JSON.parse(d); } catch (e) { return null; }\n}\nreturn { payload: d.online ? \"ONLINE\" : \"OFFLINE\" };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 440,
+        "wires": [
+            [
+                "347e82c57604adca"
+            ]
+        ]
+    },
+    {
+        "id": "e8dbbf873bbed626",
+        "type": "ui_gauge",
+        "z": "afb2b6fe93056d24",
+        "name": "",
+        "group": "83fde05c748998d0",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Distance",
+        "label": "cm",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "100",
+        "colors": [
+            "#ff0000",
+            "#0000ff",
+            "#00ff00"
+        ],
+        "seg1": "45",
+        "seg2": "55",
+        "diff": false,
+        "className": "",
+        "x": 820,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "656f3437cb4c5c60",
+        "type": "ui_template",
+        "z": "afb2b6fe93056d24",
+        "group": "83fde05c748998d0",
+        "name": "",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "format": "<div style=\"padding:10px;border-radius:8px;font-weight:600;text-align:center;\n  background:{{msg.rest_time ? '#fef08a' : (msg.buzzer_action === 'alert' ? '#fecaca' : '#dcfce7')}};\n  color:#111827;\">\n  {{msg.payload}}\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 820,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ee44965dd8440997",
+        "type": "ui_toast",
+        "z": "afb2b6fe93056d24",
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "",
+        "x": 1030,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "347e82c57604adca",
+        "type": "ui_text",
+        "z": "afb2b6fe93056d24",
+        "group": "83fde05c748998d0",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "ESP32",
+        "format": "{{msg.payload}} (ONLINE / OFFLINE)",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 720,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "3c1fbe3a64b4101e",
+        "type": "ui_text",
+        "z": "afb2b6fe93056d24",
+        "group": "83fde05c748998d0",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Status",
+        "label": "status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 810,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "c974c48cfa8ec6b4",
+        "type": "rbe",
+        "z": "afb2b6fe93056d24",
+        "name": "",
+        "func": "rbe",
+        "gap": "",
+        "start": "",
+        "inout": "out",
+        "septopics": true,
+        "property": "payload",
+        "topi": "topic",
+        "x": 830,
+        "y": 440,
+        "wires": [
+            [
+                "ee44965dd8440997"
+            ]
+        ]
+    },
+    {
+        "id": "37eb7de0ca8770fc",
+        "type": "switch",
+        "z": "afb2b6fe93056d24",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 810,
+        "y": 360,
+        "wires": [
+            [
+                "c974c48cfa8ec6b4"
+            ]
+        ]
+    },
+    {
+        "id": "0ef7d14ba75ba9d6",
+        "type": "ui_text",
+        "z": "afb2b6fe93056d24",
+        "group": "83fde05c748998d0",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Session Time",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 840,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "c233bb179d5d89c6",
+        "type": "mqtt-broker",
+        "name": "DeskGuard-Partner",
+        "broker": "mqtt.clearsky.idv.tw",
+        "port": 1883,
+        "clientid": "Node-Red",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "83fde05c748998d0",
+        "type": "ui_group",
+        "name": "DeskGuard",
+        "tab": "f6bb2b736261e27f",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "f6bb2b736261e27f",
+        "type": "ui_tab",
+        "name": "DeskGuard",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "1b3aca0af006c641",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

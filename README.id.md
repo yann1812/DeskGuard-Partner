@@ -73,11 +73,13 @@ Arsitektur dan tabel topik MQTT:
 [docs/topics.md](docs/topics.md)
 
 - Broker MQTT: mqtt.clearsky.idv.tw
-- Format topik: deskguard/115-1/D1529760/<device>
+- Format topik: D1529760/aita/esp32<device>
 
-Pemilihan QoS 0/1 pada hcsr04 menyeimbangkan latensi pembacaan ultrasonik berkala dengan keandalan pengiriman, sedangkan QoS 1 dan retain aktif pada esp32 menjaga status terakhir tetap tersedia saat klien baru terhubung; perintah buzzer dan rgb memakai QoS 1 tanpa retain agar aksi sesaat tidak terulang otomatis setelah koneksi pulih.   
+HC-SR04 menggunakan QoS 0 tanpa *retain*: data pembacaan dikirim setiap detik, sehingga kehilangan satu data tidak menjadi masalah, dan data lama tidak boleh dikirim ulang kepada klien yang baru terhubung.
 
-Saat Wi-Fi atau broker clearsky.idv.tw terputus, ESP32 dan backend Python melakukan penyambungan ulang bertahap serta memanfaatkan LWT/status retain untuk menandai kondisi luring, sementara pembacaan sensor yang gagal atau di luar jangkauan disaring dan log CSV/JSON diamankan lewat penanganan eksepsi serta penyangga lokal agar program tidak macet.   
+ESP32 menggunakan QoS 1 dengan *retain*: status *online/offline* terkini harus selalu sampai ke klien baru, sehingga *broker* menyimpan status tersebut dan mengirimkannya saat klien melakukan *subscribe*.
+
+*Backend* Python melakukan *subscribe* ke HC-SR04 dengan QoS 1, namun QoS efektif dari sebuah pesan ditentukan oleh nilai yang lebih rendah antara tingkat *publish* dan *subscribe*; dengan demikian, data pembacaan dikirimkan dengan QoS 0.
 
 5. Pembuktian
 
