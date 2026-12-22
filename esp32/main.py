@@ -30,7 +30,6 @@ BEEPS = {
     "double_beep": [0.15, 0.15],
 }
 
-# ---- Status LED (diubah oleh perintah MQTT) ----
 rgb_mode = "solid"
 rgb_color = "off"
 rgb_brightness = 0.6
@@ -38,7 +37,7 @@ blink_on = True
 
 
 def measure_cm():
-    """Ukur jarak HC-SR04 (cm). None kalau gagal/timeout."""
+    """Return distance in cm, or None if timeout"""
     TRIG.value(0)
     time.sleep_us(2)
     TRIG.value(1)
@@ -67,7 +66,7 @@ def beep(pattern):
 
 
 def on_message(topic, msg):
-    """Dipanggil otomatis saat ada pesan di topik yang di-subscribe."""
+    """Receive and process incoming MQTT messages."""
     global rgb_mode, rgb_color, rgb_brightness
     try:
         data = json.loads(msg)
@@ -87,7 +86,7 @@ def connect_wifi():
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
     if not wlan.isconnected():
-        print("Menyambung WiFi...")
+        print("Connecting to WiFi...")
         wlan.connect(cfg.WIFI_SSID, cfg.WIFI_PASSWORD)
         t0 = time.ticks_ms()
         while not wlan.isconnected():
@@ -99,14 +98,14 @@ def connect_wifi():
 
 def connect_mqtt():
     client = MQTTClient(
-        "D1529760/aita/esp32",
+        "D1529760",
         cfg.BROKER,
         port=cfg.PORT,
         user=cfg.MQTT_USER,
         password=cfg.MQTT_PASSWORD,
         keepalive=30,
     )
-    # LWT: kalau ESP32 mati mendadak, broker otomatis mengumumkan offline
+    # LWT
     client.set_last_will(T_ESP32, json.dumps({"device": "esp32", "online": False}), retain=True, qos=1)
     client.set_callback(on_message)
     client.connect()
@@ -119,7 +118,7 @@ def connect_mqtt():
 
 def run():
     global blink_on
-    delay = 1  # jeda coba ulang, 1 -> 2 -> 4 ... maks 30 detik (seperti backoff_sec)
+    delay = 1 
     while True:
         try:
             connect_wifi()
@@ -128,10 +127,10 @@ def run():
             start = time.ticks_ms()
             tick = 0
             while True:
-                client.check_msg()          # cek pesan masuk (tidak menunggu)
+                client.check_msg()         
                 blink_on = not blink_on
                 apply_rgb()
-                if tick % 4 == 0:           # kirim jarak tiap 1 detik
+                if tick % 4 == 0:         
                     payload = {
                         "device": "hcsr04",
                         "distance_cm": measure_cm(),
@@ -141,7 +140,7 @@ def run():
                 tick += 1
                 time.sleep(0.25)
         except Exception as e:
-            print("Terputus:", e, "| coba lagi dalam", delay, "detik")
+            print("Unconnected:", e, "| try in", delay, "sec")
             time.sleep(delay)
             delay = min(delay * 2, 30)
 run()

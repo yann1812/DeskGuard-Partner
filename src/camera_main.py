@@ -11,7 +11,7 @@ except ImportError:
 BROKER = os.getenv("MQTT_BROKER", "mqtt.clearsky.idv.tw")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
 PREFIX = os.getenv("MQTT_PREFIX", "D1529760/aita/esp32")
-BREAK_AFTER_SEC = int(os.getenv("BREAK_AFTER_SEC", "1200"))  # break reminder after 20 minutes
+BREAK_AFTER_SEC = int(os.getenv("BREAK_AFTER_SEC", "30"))  
 
 TOO_CLOSE_RATIO = 0.45   # face wider than 45% of the frame = too close to the screen
 SLOUCH_RATIO = 0.60      # face center lower than 60% of the frame height = slouching
