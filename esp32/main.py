@@ -4,7 +4,7 @@ from umqtt.simple import MQTTClient
 
 import wifi_config as cfg
 
-PREFIX = "deskguard/115-1/D1529760"
+PREFIX = "D1529760/aita/esp32"
 T_HCSR04 = PREFIX + "/hcsr04"
 T_ESP32 = PREFIX + "/esp32"
 T_BUZZER = PREFIX + "/buzzer"
@@ -99,7 +99,7 @@ def connect_wifi():
 
 def connect_mqtt():
     client = MQTTClient(
-        "deskguard-D1529760",
+        "D1529760/aita/esp32",
         cfg.BROKER,
         port=cfg.PORT,
         user=cfg.MQTT_USER,

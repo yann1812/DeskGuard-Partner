@@ -7,7 +7,7 @@ from storage import save_logs
 
 BROKER = os.getenv("MQTT_BROKER", "mqtt.clearsky.idv.tw")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
-PREFIX = os.getenv("MQTT_PREFIX", "deskguard/115-1/D1529760")
+PREFIX = os.getenv("MQTT_PREFIX", "D1529760/aita/esp32")
 
 rows: list[dict] = []
 safe_cm = 45.0

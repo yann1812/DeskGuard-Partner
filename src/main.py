@@ -33,7 +33,7 @@ def build_mqtt_payloads(prefix: str, reading: dict, buzzer: dict, rgb: dict) -> 
 def main() -> None:
     """Run a brief session, prepare MQTT payloads, and save logs."""
     broker = os.getenv("MQTT_BROKER", "mqtt.clearsky.idv.tw")
-    prefix = os.getenv("MQTT_PREFIX", "deskguard/115-1/D1529760")
+    prefix = os.getenv("MQTT_PREFIX", "D1529760/aita/esp32")
     safe_cm = ask_safe_distance()
 
     raw_distances = [56.0, 50.0, 45.0, 34.5, 420.0, None, 28.0]

@@ -1,8 +1,4 @@
-import json
-import os
-import shutil
-import tempfile
-import time
+import json, os, shutil, tempfile, time
 from pathlib import Path
 
 import cv2
@@ -14,7 +10,7 @@ except ImportError:
 
 BROKER = os.getenv("MQTT_BROKER", "mqtt.clearsky.idv.tw")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
-PREFIX = os.getenv("MQTT_PREFIX", "deskguard/115-1/D1529760")
+PREFIX = os.getenv("MQTT_PREFIX", "D1529760/aita/esp32")
 BREAK_AFTER_SEC = int(os.getenv("BREAK_AFTER_SEC", "1200"))  # break reminder after 20 minutes
 
 TOO_CLOSE_RATIO = 0.45   # face wider than 45% of the frame = too close to the screen
