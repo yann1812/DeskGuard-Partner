@@ -1,16 +1,32 @@
 import json, os
 from pathlib import Path
 import paho.mqtt.client as mqtt
-from main import ask_safe_distance
-from sensor import read_buzzer_state, read_hcsr04, read_rgb_state
-from storage import save_logs
+
+try:
+    from src.main import ask_safe_distance
+    from src.sensor import read_buzzer_state, read_hcsr04, read_rgb_state
+    from src.storage import save_logs
+except ModuleNotFoundError:
+    from main import ask_safe_distance
+    from sensor import read_buzzer_state, read_hcsr04, read_rgb_state
+    from storage import save_logs
 
 BROKER = os.getenv("MQTT_BROKER", "mqtt.clearsky.idv.tw")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
 PREFIX = os.getenv("MQTT_PREFIX", "D1529760/aita/esp32")
 
 rows: list[dict] = []
+pending_buffer: list[dict] = []
 safe_cm = 45.0
+
+
+def _flush_logs() -> None:
+    global pending_buffer
+    result = save_logs(rows, Path("data"), pending_buffer=pending_buffer)
+    pending_buffer = result.get("buffer", [])
+    if result.get("saved"):
+        rows.clear()
+    print(result)
 
 
 def on_connect(client, userdata, flags, reason_code, properties=None):
@@ -29,7 +45,7 @@ def on_message(client, userdata, msg):
     buzzer = read_buzzer_state(alert_active=alert_active)
     rgb = read_rgb_state(reading["status"])
 
-    # kirim perintah balik ke ESP32
+    # Kirim perintah balik ke ESP32
     client.publish(f"{PREFIX}/rgb", json.dumps(rgb), qos=1)
     client.publish(f"{PREFIX}/buzzer", json.dumps(buzzer), qos=1)
 
@@ -43,8 +59,8 @@ def on_message(client, userdata, msg):
     )
     print(reading["distance_cm"], reading["status"], rgb["color"])
 
-    if len(rows) % 10 == 0:  # simpan log tiap 10 data
-        print(save_logs(rows, Path("data")))
+    if len(rows) % 10 == 0:  # Simpan log tiap 10 data
+        _flush_logs()
 
 
 def main() -> None:
@@ -60,10 +76,10 @@ def main() -> None:
 
     client.connect(BROKER, PORT, keepalive=30)
     try:
-        client.loop_forever()  # otomatis menyambung ulang kalau putus
+        client.loop_forever()  # Otomatis menyambung ulang kalau putus
     except KeyboardInterrupt:
         print("Berhenti. Menyimpan log...")
-        print(save_logs(rows, Path("data")))
+        _flush_logs()
 
 
 if __name__ == "__main__":
