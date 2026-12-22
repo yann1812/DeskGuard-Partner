@@ -5,6 +5,7 @@ description = "DeskGuard Partner — monitoring range, posture, anf focus based 
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "opencv-python<5",
     "paho-mqtt>=2.0",
 ]
 

@@ -15,6 +15,7 @@
 | `deskguard/115-1/D1529760/esp32` | ESP32 / Python ↔ Broker ↔ Node-RED | `1` | `true` | Node heartbeat, focus/screen-time state, and alert status. |
 | `deskguard/115-1/D1529760/buzzer` | Node-RED / Python → Broker → ESP32 | `1` | `false` | Buzzer alert commands, snooze, and audio feedback. |
 | `deskguard/115-1/D1529760/rgb` | Node-RED / Python → Broker → ESP32 | `1` | `false` | RGB LED color/mode commands and status indicator. |
+| `deskguard/115-1/D1529760/camera` | Python (camera) → Broker → Node-RED | `0` | `false` | Laptop camera status: presence, eye visibility, posture, focus mode, screen time, and alert. |
 
 ## Example JSON Payloads
 
@@ -55,6 +56,19 @@
   "mode": "solid",
   "color": "yellow",
   "brightness": 0.6
+}
+```
+
+### 5. `deskguard/115-1/D1529760/camera` (Publish from the Python camera program)
+```json
+{
+  "device": "camera",
+  "present": true,
+  "posture": "good",
+  "eyes_open": true,
+  "focus_mode": "active",
+  "screen_time_sec": 125,
+  "alert": "none"
 }
 ```
 

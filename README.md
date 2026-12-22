@@ -16,8 +16,7 @@ As a [computer science student], specifically in AI, I realize that I spend a lo
 Of course, we need a clear flow and stages so our work does not become messy. The workflow of the device I want to build is as follows:
 
 
-    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sessions, screen time, CSV/JSON logs) & Node-RED Dashboard + Software-Only Features (eye movement detection, focus mode, posture/activity)
-
+    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sessions, CSV/JSON logs) & Camera Program (src/camera_main.py: presence, eye visibility, posture, screen time) & Node-RED Dashboard
 
 To complete this project, I broke the process down into several milestones:
 
@@ -27,7 +26,7 @@ To complete this project, I broke the process down into several milestones:
 - M4: Build the code alongside the connected hardware, implement the logic, and connect to MQTT and Node-RED.
 - M5: Test the program and debug any issues.
 
-The MVP (Minimum Viable Product) for this project is ensuring the program can detect all required features—such as distance, activity, and user posture produce outputs like alerts and buzzer sounds, and log data within a single session.
+The MVP (Minimum Viable Product) detects the screen distance with the ultrasonic sensor, gives LED and buzzer alerts, and logs data within a single session. A separate camera program adds presence, eye visibility, posture, and screen-time detection.
 
 3. What
 
@@ -46,6 +45,8 @@ Required hardware and tools:
 - Thonny & MicroPython / VS Code (I'm using VS Code)
 - Canva
 - Notes
+- Laptop webcam
+- OpenCV (opencv-python)
 
 Wiring Table:
 ![Wiring Table](docs/wiring_table.png)
@@ -124,7 +125,13 @@ uv run src/main.py
 **5. Import the Node-RED flow**
 Open Node-RED, go to Menu → Import, select `node-red/flow.json`, click Deploy, then open the dashboard at `http://localhost:1880/ui`.
 
-**6. Test it**
+**6. (Optional) Run the camera program**
+```
+uv run src/camera_main.py
+```
+It opens the laptop webcam, detects face presence, eye visibility, posture, and screen time, prints the status every second, and publishes it to `deskguard/115-1/D1529760/camera`. Press `q` in the camera window to stop. To test the break reminder quickly, set `BREAK_AFTER_SEC` (default 1200 seconds), for example in PowerShell: `$env:BREAK_AFTER_SEC="20"`. The camera program is independent from the ESP32: it runs without the board, and the board runs without the camera.
+
+**7. Test it**
 Move your hand toward the sensor and watch the LED change.
 
 | Distance (safe = 45 cm) | Status | RGB LED | Buzzer |
@@ -150,12 +157,18 @@ Known issues:
 - The code a little bit hard, let AI help me to understand the code.
 - Missing project specs detail, let AI search a missing information for me.
 - Lack of time, need to focus. 
+- The camera program uses OpenCV Haar cascades, so it only tells whether the eyes are visible, not where the user is looking. Dim light, glasses, or a tilted face reduce accuracy.
+- Posture is estimated from face size and position with fixed thresholds that may need tuning for each desk and webcam.
+- The camera status is not yet connected to the LED and buzzer, which still react only to the ultrasonic distance.
+- opencv-python is pinned below version 5 because version 5.0 does not ship the face detection model files.
 
 Future development:
 - Add a AI Agent to autommation the programs.
 - Add a battery and charge system.
 - Add a storage integrations
 - Add a website
+- Let the camera status control the LED and buzzer (for example, a yellow LED on break_reminder).
+- Replace the Haar cascades with landmark-based detection for real gaze tracking.
 
 8. Use of AI
 

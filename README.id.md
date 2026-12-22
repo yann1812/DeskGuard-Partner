@@ -16,7 +16,7 @@ Sebagai [mahasiswa jurusan komputer], dengan spesifik AI, saya sadar bahwa saya 
 Tentu, kita butuh alur dan tahapan yang jelas agar pekerjaan kita tidak berantakan. Alur kerja dari perangkat yang ingin saya buat adalah sebagai berikut: 
 
 
-    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sesi, screen time, log CSV/JSON) & Node-RED Dashboard + Fitur Software-Only (deteksi gerak mata, mode fokus, posisi/aktivitas)
+    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sessions, CSV/JSON logs) & Camera Program (src/camera_main.py: presence, eye visibility, posture, screen time) & Node-RED Dashboard
 
 
 Untuk menyelesaikan proyek ini, saya membagi tahapannya menjadi beberapa milestone:
@@ -27,7 +27,7 @@ Untuk menyelesaikan proyek ini, saya membagi tahapannya menjadi beberapa milesto
 - M4: Membangun kode bersamaan perangkat yang sudah terhubung, membangun logika dan juga menyambungkan ke MQTT dan Node-Red
 - M5: Mencoba program dan melakukan debugging jika ada kesalahan.
 
-MVP (Minimum Viable Product) pada proyek kali ini adalah, memastikan program bisa mendeteksi semua fitur yang diperlukan seperti jarak, aktivitas, posisi pengguna lalu memberikan output seperti peringatan, bunyi dari buzzer, dan mencatat data dalam sekali sesi. 
+MVP (Minimum Viable Product) ini mendeteksi jarak ke layar menggunakan sensor ultrasonik, memberikan peringatan melalui LED dan bel (buzzer), serta mencatat data dalam satu sesi penggunaan. Program kamera terpisah menambahkan fitur deteksi keberadaan pengguna, visibilitas mata, postur tubuh, dan durasi waktu di depan layar.
 
 3. Apa 
 
@@ -46,6 +46,8 @@ Perangkat yang dibutuhkan:
 - Thonny & MicroPython / VS Code (Aku menggunakan VS Code)
 - Canva
 - Notes
+- Laptop webcam
+- OpenCV (opencv-python)
 
 Tabel Pengawatan: 
 ![Wiring Table](docs/wiring_table.png)
@@ -124,8 +126,14 @@ uv run src/main.py
 **5. Impor flow Node-RED**
 Buka Node-RED, pilih Menu → Import, pilih `node-red/flow.json`, klik Deploy, lalu buka dashboard di `http://localhost:1880/ui`.
 
-**6. Uji coba**
-Dekatkan tanganmu ke sensor dan amati perubahan warna LED.
+**6. (Opsional) Jalankan program kamera**
+```
+uv run src/camera_main.py
+```
+Program ini akan membuka kamera web laptop, mendeteksi keberadaan wajah, visibilitas mata, postur tubuh, serta durasi waktu menatap layar. Status tersebut akan dicetak setiap detik dan dipublikasikan ke `deskguard/115-1/D1529760/camera`. Tekan tombol `q` pada jendela kamera untuk berhenti. Untuk menguji fitur pengingat istirahat dengan cepat, atur nilai `BREAK_AFTER_SEC` (standarnya 1200 detik); contohnya di PowerShell: `$env:BREAK_AFTER_SEC="20"`. Program kamera ini bersifat independen dari ESP32: program dapat berjalan tanpa papan ESP32, dan papan ESP32 pun dapat beroperasi tanpa kamera.
+
+**7. Lakukan pengujian**
+Gerakkan tangan Anda mendekati sensor dan perhatikan perubahan pada LED.
 
 | Jarak (batas aman = 45 cm) | Status | LED RGB | Buzzer |
 | :--- | :--- | :--- | :--- |
@@ -149,12 +157,18 @@ Masalah yang dihadapi:
 - Kode yang cukup rumit; memanfaatkan AI untuk membantu memahami kode tersebut.
 - Detail spesifikasi proyek yang kurang lengkap; meminta AI untuk mencari informasi yang belum tersedia.
 - Keterbatasan waktu; perlu lebih fokus.
+- Program kamera menggunakan *Haar cascades* dari OpenCV, sehingga hanya dapat mendeteksi apakah mata terlihat atau tidak, bukan ke arah mana pengguna sedang melihat. Kondisi cahaya redup, penggunaan kacamata, atau posisi wajah yang miring dapat menurunkan tingkat akurasi.
+- Postur tubuh diestimasi berdasarkan ukuran dan posisi wajah menggunakan ambang batas (*threshold*) tetap, yang mungkin perlu disesuaikan untuk setiap meja dan kamera web (*webcam*).
+- Status kamera belum terhubung dengan LED maupun *buzzer*; saat ini, keduanya hanya merespons berdasarkan jarak yang dideteksi oleh sensor ultrasonik.
+- Versi `opencv-python` dibatasi di bawah versi 5 karena versi 5.0 tidak menyertakan berkas model untuk deteksi wajah.
 
 Pengembangan di masa mendatang: 
 - Menambahkan agen AI untuk mengotomatisasi program.
 - Menambahkan sistem baterai dan pengisian daya.
 - Menambahkan integrasi penyimpanan.
 - Menambahkan situs web.
+- Biarkan status kamera mengendalikan LED dan bel (sebagai contoh, LED kuning untuk *break_reminder*).
+- Ganti *Haar cascades* dengan deteksi berbasis *landmark* untuk pelacakan tatapan mata yang sesungguhnya.
 
 8. Penggunaan AI
 

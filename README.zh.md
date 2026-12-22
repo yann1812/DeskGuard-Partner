@@ -16,7 +16,7 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 當然，我們需要清楚的流程與階段，工作才不會亂。我想製作的裝置工作流程如下：
 
 
-    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sessions, screen time, CSV/JSON logs) & Node-RED Dashboard + Software-Only Features (eye movement detection, focus mode, posture/activity)
+    HC-SR04 (5V) → ESP32 (MicroPython, Buzzer & RGB LED) → MQTT Broker (deskguard/115-1/D1529760/...) → Python Backend (src/: sessions, CSV/JSON logs) & Camera Program (src/camera_main.py: presence, eye visibility, posture, screen time) & Node-RED Dashboard
 
 
 為了完成這個專案，我將過程拆分為幾個里程碑：
@@ -27,7 +27,7 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 - M4：在已連接硬體的同時撰寫程式、實作邏輯，並連接 MQTT 與 Node-RED。
 - M5：測試程式並除錯任何問題。
 
-本專案的 MVP（最小可行性產品）是確保程式能偵測所有必要功能（例如距離、活動與使用者姿勢），產生提醒與蜂鳴器聲響等輸出，並在單次工作階段內記錄資料。
+此 MVP（最小可行性產品）利用超音波感測器偵測螢幕距離，透過 LED 燈與蜂鳴器發出警示，並記錄單次使用期間的數據。此外，另設有一套攝影機程式，負責偵測使用者是否在場、眼睛是否可見、姿勢狀態以及螢幕使用時間。
 
 3. 什麼
 
@@ -46,6 +46,8 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 - Thonny & MicroPython / VS Code (我用VS Code)
 - Canva
 - Notes
+- Laptop webcam
+- OpenCV (opencv-python)
 
 接線表：
 ![Wiring Table](docs/wiring_table.png)
@@ -124,8 +126,14 @@ uv run src/main.py
 **5. 匯入 Node-RED 流程**
 開啟 Node-RED，選擇 Menu → Import，選取 `node-red/flow.json`，按下 Deploy，然後在 `http://localhost:1880/ui` 開啟儀表板。
 
-**6. 測試**
-將手靠近感測器，觀察 LED 顏色的變化。
+**6. （選用）執行攝影機程式**
+```
+uv run src/camera_main.py
+```
+此程式會開啟筆電的網路攝影機，偵測人臉、眼睛是否可見、姿勢以及螢幕使用時間；它會每秒輸出狀態，並將資料發布至 `deskguard/115-1/D1529760/camera`。在攝影機視窗中按下 `q` 鍵即可停止執行。若想快速測試休息提醒功能，可設定 `BREAK_AFTER_SEC` 參數（預設為 1200 秒）；例如在 PowerShell 中可執行：`$env:BREAK_AFTER_SEC="20"`。攝影機程式與 ESP32 相互獨立：即使沒有開發板，程式也能運作；反之，開發板運作時也不需依賴攝影機。
+
+**7. 進行測試**
+將手移向感測器，觀察 LED 燈的變化。
 
 | 距離（安全距離 = 45 公分） | 狀態 | RGB LED | 蜂鳴器 |
 | :--- | :--- | :--- | :--- |
@@ -149,12 +157,18 @@ uv run src/main.py
 - 程式碼較為複雜，需借助 AI 協助理解。
 - 專案規格細節有缺漏，需透過 AI 協助搜尋遺漏資訊。
 - 時間緊迫，必須專注執行。
+- 攝影機程式採用 OpenCV 的 Haar 特徵級聯（Haar cascades）技術，因此僅能判斷眼睛是否可見，無法偵測使用者的視線方向。若環境光線昏暗、使用者配戴眼鏡或臉部呈現傾斜角度，皆會降低偵測準確度。
+- 系統是根據臉部的大小與位置來推估姿勢，並採用固定的閾值（thresholds）；這些閾值可能需針對不同的桌面環境與網路攝影機進行調整。
+- 目前攝影機的狀態尚未與 LED 燈及蜂鳴器連動；這些元件目前僅會根據超音波測距的結果做出反應。
+- `opencv-python` 的版本被鎖定在 5.0 以下，因為 5.0 版並未包含臉部偵測的模型檔案。
 
 未來開發方向：
 - 導入 AI 代理（AI Agent）以實現程式自動化。
 - 加入電池與充電系統。
 - 整合儲存功能。
 - 建置網站。
+- 讓相機狀態控制 LED 燈與蜂鳴器（例如在「休息提醒」時亮起黃色 LED 燈）。
+- 將 Haar 特徵分類器（Haar cascades）替換為基於特徵點（landmark）的偵測方式，以實現真正的視線追蹤。
 
 8. 人工智慧應用
 
