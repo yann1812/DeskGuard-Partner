@@ -114,7 +114,7 @@ cp esp32/wifi_config.example.py esp32/wifi_config.py     (Windows: copy)
 ```
 uv run src/mqtt_backend.py
 ```
-程式會詢問安全距離（直接按 Enter 使用預設的 45 公分），然後讀取 ESP32 傳來的每一筆距離、判斷狀態，並將 LED 與蜂鳴器的指令傳回。日誌會每 10 筆資料儲存一次到 `data/log.csv` 與 `data/log.json`，並在按下 `Ctrl + C` 停止時再儲存一次。
+程式會訂閱 ESP32 傳來的讀值並記錄每一筆（ESP32 自行決定 LED 與蜂鳴器，所以安全距離由 `esp32/main.py` 中的 `SAFE_CM` 設定）。請先設定 `MQTT_USER` 與 `MQTT_PASSWORD`。日誌會每 10 筆資料儲存一次到 `data/log.csv` 與 `data/log.json`，並在按下 `Ctrl + C` 停止時再儲存一次。
 
 若想在完全沒有硬體的情況下測試邏輯（模擬資料）：
 ```
@@ -139,7 +139,7 @@ uv run src/main.py
 | :--- | :--- |
 | `MQTT_BROKER` | `mqtt.clearsky.idv.tw` |
 | `MQTT_PORT` | `1883` |
-| `MQTT_PREFIX` | `deskguard/115-1/D1529760` |
+| `MQTT_PREFIX` | `D1529760/aita/esp32` |
 | `MQTT_USER`、`MQTT_PASSWORD` | 未設定 |
 
 7. 問題與進一步發展

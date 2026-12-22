@@ -1,73 +1,52 @@
 import json, os
 from pathlib import Path
+
 import paho.mqtt.client as mqtt
 
-try:
-    from src.main import ask_safe_distance
-    from src.sensor import read_buzzer_state, read_hcsr04, read_rgb_state
-    from src.storage import save_logs
-except ModuleNotFoundError:
-    from main import ask_safe_distance
-    from sensor import read_buzzer_state, read_hcsr04, read_rgb_state
-    from storage import save_logs
+from storage import save_logs
 
 BROKER = os.getenv("MQTT_BROKER", "mqtt.clearsky.idv.tw")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
 PREFIX = os.getenv("MQTT_PREFIX", "D1529760/aita/esp32")
 
 rows: list[dict] = []
-pending_buffer: list[dict] = []
-safe_cm = 45.0
-
-
-def _flush_logs() -> None:
-    global pending_buffer
-    result = save_logs(rows, Path("data"), pending_buffer=pending_buffer)
-    pending_buffer = result.get("buffer", [])
-    if result.get("saved"):
-        rows.clear()
-    print(result)
 
 
 def on_connect(client, userdata, flags, reason_code, properties=None):
-    print("Terhubung ke broker, kode:", reason_code)
+    """Subscribe to the ESP32 readings once the broker accepts the connection."""
+    if reason_code.is_failure:
+        print(f"MQTT connection refused: {reason_code}")
+        return
+    print("MQTT connected.")
     client.subscribe(f"{PREFIX}/hcsr04", qos=1)
 
 
 def on_message(client, userdata, msg):
+    """Log each reading sent by the ESP32 (the ESP32 already decided the LED and buzzer)."""
     try:
         data = json.loads(msg.payload)
     except ValueError:
         return
 
-    reading = read_hcsr04(data.get("distance_cm"), safe_cm=safe_cm)
-    alert_active = reading["status"] == "too_close"
-    buzzer = read_buzzer_state(alert_active=alert_active)
-    rgb = read_rgb_state(reading["status"])
-
-    # Kirim perintah balik ke ESP32
-    client.publish(f"{PREFIX}/rgb", json.dumps(rgb), qos=1)
-    client.publish(f"{PREFIX}/buzzer", json.dumps(buzzer), qos=1)
-
     rows.append(
         {
-            "distance_cm": reading["distance_cm"],
-            "status": reading["status"],
-            "rgb_color": rgb["color"],
-            "buzzer_action": buzzer["action"],
+            "distance_cm": data.get("distance_cm"),
+            "status": data.get("status", "invalid_reading"),
+            "rgb_color": data.get("rgb_color", "off"),
+            "buzzer_action": data.get("buzzer_action", "off"),
         }
     )
-    print(reading["distance_cm"], reading["status"], rgb["color"])
+    distance = data.get("distance_cm")
+    shown = f"{distance:.1f} cm" if distance is not None else "invalid"
+    print(f"Distance: {shown} | Status: {rows[-1]['status']} | LED: {rows[-1]['rgb_color']}")
 
-    if len(rows) % 10 == 0:  # Simpan log tiap 10 data
-        _flush_logs()
+    if len(rows) % 10 == 0:
+        print(save_logs(rows, Path("data")))
 
 
 def main() -> None:
-    global safe_cm
-    safe_cm = ask_safe_distance()
-
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    """Connect to the broker, log every reading, and save the logs when stopped."""
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="deskguard-logger-D1529760")
     user, password = os.getenv("MQTT_USER"), os.getenv("MQTT_PASSWORD")
     if user:
         client.username_pw_set(user, password)
@@ -76,10 +55,10 @@ def main() -> None:
 
     client.connect(BROKER, PORT, keepalive=30)
     try:
-        client.loop_forever()  # Otomatis menyambung ulang kalau putus
+        client.loop_forever()
     except KeyboardInterrupt:
-        print("Berhenti. Menyimpan log...")
-        _flush_logs()
+        print("Stopped. Saving logs...")
+        print(save_logs(rows, Path("data")))
 
 
 if __name__ == "__main__":

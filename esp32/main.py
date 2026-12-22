@@ -7,8 +7,16 @@ import wifi_config as cfg
 PREFIX = "D1529760/aita/esp32"
 T_HCSR04 = PREFIX + "/hcsr04"
 T_ESP32 = PREFIX + "/esp32"
-T_BUZZER = PREFIX + "/buzzer"
-T_RGB = PREFIX + "/rgb"
+
+SAFE_CM = 45.0         # closer than this = too_close
+WARN_MARGIN_CM = 10.0  # from SAFE_CM up to SAFE_CM + this = near
+
+# status -> (LED mode, LED color, buzzer pattern or None)
+STATUS_STYLE = {
+    "too_close": ("blink", "red", "short_beep"),
+    "near": ("solid", "blue", None),
+    "ok": ("solid", "green", None),
+}
 
 # ---- Pin ----
 TRIG = Pin(26, Pin.OUT)
@@ -32,7 +40,7 @@ BEEPS = {
 
 rgb_mode = "solid"
 rgb_color = "off"
-rgb_brightness = 0.6
+rgb_brightness = 0.9
 blink_on = True
 
 
@@ -43,13 +51,27 @@ def measure_cm():
     TRIG.value(1)
     time.sleep_us(10)
     TRIG.value(0)
-    t = time_pulse_us(ECHO, 1, 30000)  # -1/-2 kalau timeout
+    t = time_pulse_us(ECHO, 1, 30000)
     if t < 0:
         return None
     return round(t * 0.0343 / 2, 2)
 
 
+def classify_distance(distance):
+    """Return too_close, near, ok, out_of_range, or invalid_reading for a distance in cm."""
+    if distance is None:
+        return "invalid_reading"
+    if not (2.0 <= distance <= 400.0):
+        return "out_of_range"
+    if distance < SAFE_CM:
+        return "too_close"
+    if distance <= SAFE_CM + WARN_MARGIN_CM:
+        return "near"
+    return "ok"
+
+
 def apply_rgb():
+    """Set the RGB LED from the current color, mode, and brightness."""
     r, g, b = COLORS.get(rgb_color, (0, 0, 0))
     on = rgb_mode != "blink" or blink_on
     scale = rgb_brightness if on else 0
@@ -58,28 +80,12 @@ def apply_rgb():
 
 
 def beep(pattern):
+    """Sound the buzzer with the given pattern."""
     for length in BEEPS.get(pattern, BEEPS["short_beep"]):
         BUZZER.duty_u16(32768)
         time.sleep(length)
         BUZZER.duty_u16(0)
         time.sleep(0.1)
-
-
-def on_message(topic, msg):
-    """Receive and process incoming MQTT messages."""
-    global rgb_mode, rgb_color, rgb_brightness
-    try:
-        data = json.loads(msg)
-    except ValueError:
-        return
-    topic = topic.decode()
-
-    if topic == T_RGB:
-        rgb_mode = data.get("mode", "solid")
-        rgb_color = data.get("color", "off")
-        rgb_brightness = max(0.0, min(1.0, float(data.get("brightness", 0.6))))
-    elif topic == T_BUZZER and data.get("action") == "alert":
-        beep(data.get("pattern", "short_beep"))
 
 
 def connect_wifi():
@@ -107,18 +113,15 @@ def connect_mqtt():
     )
     # LWT
     client.set_last_will(T_ESP32, json.dumps({"device": "esp32", "online": False}), retain=True, qos=1)
-    client.set_callback(on_message)
     client.connect()
-    client.subscribe(T_BUZZER, qos=1)
-    client.subscribe(T_RGB, qos=1)
     client.publish(T_ESP32, json.dumps({"device": "esp32", "online": True}), retain=True, qos=1)
     print("MQTT OK")
     return client
 
 
 def run():
-    global blink_on
-    delay = 1 
+    global blink_on, rgb_mode, rgb_color
+    delay = 1
     while True:
         try:
             connect_wifi()
@@ -127,16 +130,24 @@ def run():
             start = time.ticks_ms()
             tick = 0
             while True:
-                client.check_msg()         
                 blink_on = not blink_on
                 apply_rgb()
-                if tick % 4 == 0:         
+                if tick % 4 == 0:
+                    distance = measure_cm()
+                    status = classify_distance(distance)
+                    rgb_mode, rgb_color, pattern = STATUS_STYLE.get(status, ("solid", "off", None))
                     payload = {
                         "device": "hcsr04",
-                        "distance_cm": measure_cm(),
+                        "distance_cm": distance,
+                        "status": status,
+                        "rgb_color": rgb_color,
+                        "buzzer_action": "alert" if pattern else "off",
                         "elapsed_sec": time.ticks_diff(time.ticks_ms(), start) // 1000,
                     }
                     client.publish(T_HCSR04, json.dumps(payload), qos=0)
+                    print(payload)
+                    if pattern:
+                        beep(pattern)
                 tick += 1
                 time.sleep(0.25)
         except Exception as e:

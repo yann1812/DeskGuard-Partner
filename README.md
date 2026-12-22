@@ -113,7 +113,7 @@ Edit `esp32/wifi_config.py` with your own Wi-Fi name and password (this file is 
 ```
 uv run src/mqtt_backend.py
 ```
-It asks for the safe distance (press Enter for the default 45 cm), then reads each distance sent by the ESP32, decides the status, and sends LED and buzzer commands back. Logs are saved to `data/log.csv` and `data/log.json` every 10 readings and when you stop with `Ctrl + C`.
+It subscribes to the readings sent by the ESP32 and logs each one (the ESP32 decides the LED and buzzer itself, so the safe distance is set by `SAFE_CM` in `esp32/main.py`). Set `MQTT_USER` and `MQTT_PASSWORD` first. Logs are saved to `data/log.csv` and `data/log.json` every 10 readings and when you stop with `Ctrl + C`.
 
 To try the logic without any hardware (simulated data):
 ```
@@ -139,7 +139,7 @@ Optional environment variables
 | :--- | :--- |
 | `MQTT_BROKER` | `mqtt.clearsky.idv.tw` |
 | `MQTT_PORT` | `1883` |
-| `MQTT_PREFIX` | `deskguard/115-1/D1529760` |
+| `MQTT_PREFIX` | `D1529760/aita/esp32` |
 | `MQTT_USER`, `MQTT_PASSWORD` | not set |
 
 

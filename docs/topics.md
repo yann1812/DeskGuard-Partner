@@ -2,7 +2,7 @@
 
 - **Course / Term:** `115-1`
 - **Student ID:** `D1529760`
-- **Broker Host:** `clearsky.idv.tw`
+- **Broker Host:** `mqtt.clearsky.idv.tw`
 - **Topic Pattern:** `D1529760/aita/esp32/<device>` (wildcard subscription: `D1529760/aita/esp32/#`)
 
 > Security note: store the broker *port*/TLS, *username*, and *password* in `.env` (local) or `esp32/wifi_config.py` (do not *commit* real credentials to the repository).
