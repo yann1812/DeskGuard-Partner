@@ -159,6 +159,7 @@ Future development:
 - Add a battery and charge system.
 - Add a storage integrations
 - Add a website
+- Add a case
 - Add camera-based detection of eye movement and posture (for example with a laptop webcam).
 
 8. Use of AI

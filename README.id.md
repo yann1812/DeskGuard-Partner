@@ -158,6 +158,7 @@ Pengembangan di masa mendatang:
 - Menambahkan sistem baterai dan pengisian daya.
 - Menambahkan integrasi penyimpanan data.
 - Menambahkan situs web.
+- Menambahkan casing
 - Menambahkan fitur deteksi gerakan mata dan postur tubuh berbasis kamera (misalnya menggunakan webcam laptop).
 
 8. Penggunaan AI
