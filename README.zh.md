@@ -69,7 +69,6 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 架構與 MQTT 主題表：
 
 ![Architecture](docs/architecture.png)
-![MQTT Topics](docs/mqtt_topics.png)
 [docs/topics.md](docs/topics.md)
 
 - MQTT Broker: mqtt.clearsky.idv.tw

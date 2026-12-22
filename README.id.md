@@ -69,7 +69,6 @@ Tabel Pengawatan:
 Arsitektur dan tabel topik MQTT:
 
 ![Architecture](docs/architecture.png)
-![MQTT Topics](docs/mqtt_topics.png)
 [docs/topics.md](docs/topics.md)
 
 - Broker MQTT: mqtt.clearsky.idv.tw

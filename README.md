@@ -68,7 +68,6 @@ Wiring Table:
 Architecture and MQTT topic table:
 
 ![Architecture](docs/architecture.png)
-![MQTT Topics](docs/mqtt_topics.png)
 [docs/topics.md](docs/topics.md)
 
 - MQTT Broker: mqtt.clearsky.idv.tw
