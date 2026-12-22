@@ -1,6 +1,6 @@
 # 115-1_FinalProject_D1529760_-郭彥均 
 
-[Bahasa Indonesia](README.md) | [English](README.en.md) | [繁體中文](README.zh.md)
+[English](README.md) | [Bahasa Indonesia](README.id.md) | [繁體中文](README.zh.md)
 
 # DeskGuard Partner
 
@@ -28,8 +28,6 @@ To complete this project, I broke the process down into several milestones:
 - M5: Test the program and debug any issues.
 
 The MVP (Minimum Viable Product) for this project is ensuring the program can detect all required features—such as distance, activity, and user posture produce outputs like alerts and buzzer sounds, and log data within a single session.
-
-The future feature I plan to add is database integration, and the reason I excluded it from the MVP is my limited knowledge of that topic so far. I have a plan to add AI Agent to automatation the program
 
 3. What
 
@@ -89,7 +87,75 @@ Documentation and test cases:
 
 6. Use & Run Guide
 
+Requirements
+- Python 3.11+ and [uv](https://docs.astral.sh/uv/)
+- ESP32 with MicroPython and `umqtt.simple` (if missing, run `import mip; mip.install("umqtt.simple")` on the board)
+- Thonny (to upload files to the ESP32)
+- Node-RED with the Dashboard nodes installed
+
+Steps
+
+**1. Clone the project and install dependencies**
+```
+git clone https://github.com/<your-username>/<repo-name>.git
+cd <repo-name>
+uv sync
+```
+
+**2. Wire the hardware** following the wiring table in section 3.
+
+**3. Configure and upload the ESP32 program**
+```
+cp esp32/wifi_config.example.py esp32/wifi_config.py     (Windows: copy)
+```
+Edit `esp32/wifi_config.py` with your own Wi-Fi name and password (this file is git-ignored, never commit it). Then upload `esp32/main.py` and `esp32/wifi_config.py` to the board with Thonny and run it. The Thonny console should print `WiFi OK` and `MQTT OK`.
+
+**4. Run the Python backend**
+```
+uv run src/mqtt_backend.py
+```
+It asks for the safe distance (press Enter for the default 45 cm), then reads each distance sent by the ESP32, decides the status, and sends LED and buzzer commands back. Logs are saved to `data/log.csv` and `data/log.json` every 10 readings and when you stop with `Ctrl + C`.
+
+To try the logic without any hardware (simulated data):
+```
+uv run src/main.py
+```
+
+**5. Import the Node-RED flow**
+Open Node-RED, go to Menu → Import, select `node-red/flow.json`, click Deploy, then open the dashboard at `http://localhost:1880/ui`.
+
+**6. Test it**
+Move your hand toward the sensor and watch the LED change.
+
+| Distance (safe = 45 cm) | Status | RGB LED | Buzzer |
+| :--- | :--- | :--- | :--- |
+| above 55 cm | `ok` | green | off |
+| 45 to 55 cm | `near` | blue | off |
+| below 45 cm | `too_close` | red (blinking) | beeps |
+| outside 2 to 400 cm, or no reading | `out_of_range` / `invalid_reading` | off | off |
+
+Optional environment variables
+| Variable | Default |
+| :--- | :--- |
+| `MQTT_BROKER` | `mqtt.clearsky.idv.tw` |
+| `MQTT_PORT` | `1883` |
+| `MQTT_PREFIX` | `deskguard/115-1/D1529760` |
+| `MQTT_USER`, `MQTT_PASSWORD` | not set |
+
+
 7. Problem and Future Development
+
+Known issues:
+- A lots of specification, need to read the project's slide carefully.
+- The code a little bit hard, let AI help me to understand the code.
+- Missing project specs detail, let AI search a missing information for me.
+- Lack of time, need to focus. 
+
+Future development:
+- Add a AI Agent to autommation the programs.
+- Add a battery and charge system.
+- Add a storage integrations
+- Add a website
 
 8. Use of AI
 

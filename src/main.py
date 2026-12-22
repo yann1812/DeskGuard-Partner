@@ -36,7 +36,7 @@ def main() -> None:
     prefix = os.getenv("MQTT_PREFIX", "deskguard/115-1/D1529760")
     safe_cm = ask_safe_distance()
 
-    raw_distances = [56.0, 34.5, 420.0, None, 28.0]
+    raw_distances = [56.0, 50.0, 45.0, 34.5, 420.0, None, 28.0]
     rows: list[dict] = []
     last_payloads: dict[str, str] = {}
 

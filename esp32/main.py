@@ -144,6 +144,4 @@ def run():
             print("Terputus:", e, "| coba lagi dalam", delay, "detik")
             time.sleep(delay)
             delay = min(delay * 2, 30)
-
-
 run()

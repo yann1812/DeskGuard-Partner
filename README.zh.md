@@ -1,6 +1,6 @@
 # 115-1_FinalProject_D1529760_-郭彥均 
 
-[Bahasa Indonesia](README.md) | [English](README.en.md) | [繁體中文](README.zh.md)
+[English](README.md) | [Bahasa Indonesia](README.en.md) | [繁體中文](README.zh.md)
 
 # DeskGuard Partner
 
@@ -28,8 +28,6 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 - M5：測試程式並除錯任何問題。
 
 本專案的 MVP（最小可行性產品）是確保程式能偵測所有必要功能（例如距離、活動與使用者姿勢），產生提醒與蜂鳴器聲響等輸出，並在單次工作階段內記錄資料。
-
-我計畫新增的未來功能是資料庫整合，而沒有將它納入 MVP 的原因是目前對該領域的知識仍有限。我計畫加入 AI 代理（AI Agent），以實現程式的自動化。
 
 3. 什麼
 
@@ -86,6 +84,77 @@ DeskGuard Partner 是一個偵測使用筆電時的動作、螢幕使用時間�
 文件與測試案例：
 - [video/demo.mp4](video/demo.mp4)
 - ![Case Study](docs/studycase.png)
+
+6. 使用與執行指南
+
+環境需求
+- Python 3.11 以上與 [uv](https://docs.astral.sh/uv/)
+- 已安裝 MicroPython 與 `umqtt.simple` 的 ESP32（若尚未安裝，請在開發板上執行 `import mip; mip.install("umqtt.simple")`）
+- Thonny（用於將檔案上傳到 ESP32）
+- 已安裝 Dashboard 節點的 Node-RED
+
+步驟
+
+**1. 下載專案並安裝相依套件**
+```
+git clone https://github.com/<你的使用者名稱>/<儲存庫名稱>.git
+cd <儲存庫名稱>
+uv sync
+```
+
+**2. 依照第 3 節的接線表組裝硬體。**
+
+**3. 設定並上傳 ESP32 程式**
+```
+cp esp32/wifi_config.example.py esp32/wifi_config.py     (Windows: copy)
+```
+將 `esp32/wifi_config.py` 改成你自己的 Wi-Fi 名稱與密碼（此檔案已列入 `.gitignore`，請勿提交）。接著用 Thonny 將 `esp32/main.py` 與 `esp32/wifi_config.py` 上傳到開發板並執行。Thonny 主控台會顯示 `WiFi OK` 與 `MQTT OK`。
+
+**4. 執行 Python 後端**
+```
+uv run src/mqtt_backend.py
+```
+程式會詢問安全距離（直接按 Enter 使用預設的 45 公分），然後讀取 ESP32 傳來的每一筆距離、判斷狀態，並將 LED 與蜂鳴器的指令傳回。日誌會每 10 筆資料儲存一次到 `data/log.csv` 與 `data/log.json`，並在按下 `Ctrl + C` 停止時再儲存一次。
+
+若想在完全沒有硬體的情況下測試邏輯（模擬資料）：
+```
+uv run src/main.py
+```
+
+**5. 匯入 Node-RED 流程**
+開啟 Node-RED，選擇 Menu → Import，選取 `node-red/flow.json`，按下 Deploy，然後在 `http://localhost:1880/ui` 開啟儀表板。
+
+**6. 測試**
+將手靠近感測器，觀察 LED 顏色的變化。
+
+| 距離（安全距離 = 45 公分） | 狀態 | RGB LED | 蜂鳴器 |
+| :--- | :--- | :--- | :--- |
+| 大於 55 公分 | `ok` | 綠色 | 關閉 |
+| 45 到 55 公分 | `near` | 藍色 | 關閉 |
+| 小於 45 公分 | `too_close` | 紅色（閃爍） | 鳴叫 |
+| 超出 2 到 400 公分，或沒有讀數 | `out_of_range` / `invalid_reading` | 熄滅 | 關閉 |
+
+環境變數（選用）
+| 變數 | 預設值 |
+| :--- | :--- |
+| `MQTT_BROKER` | `mqtt.clearsky.idv.tw` |
+| `MQTT_PORT` | `1883` |
+| `MQTT_PREFIX` | `deskguard/115-1/D1529760` |
+| `MQTT_USER`、`MQTT_PASSWORD` | 未設定 |
+
+7. 問題與進一步發展
+
+已知問題：
+- 規格繁多，需仔細研讀專案簡報。
+- 程式碼較為複雜，需借助 AI 協助理解。
+- 專案規格細節有缺漏，需透過 AI 協助搜尋遺漏資訊。
+- 時間緊迫，必須專注執行。
+
+未來開發方向：
+- 導入 AI 代理（AI Agent）以實現程式自動化。
+- 加入電池與充電系統。
+- 整合儲存功能。
+- 建置網站。
 
 8. 人工智慧應用
 

@@ -1,6 +1,6 @@
 # 115-1_FinalProject_D1529760_-郭彥均 
 
-[Bahasa Indonesia](README.md) | [English](README.en.md) | [繁體中文](README.zh.md)
+[English](README.md) | [Bahasa Indonesia](README.en.md) | [繁體中文](README.zh.md)
 
 # DeskGuard Partner
 
@@ -28,8 +28,6 @@ Untuk menyelesaikan proyek ini, saya membagi tahapannya menjadi beberapa milesto
 - M5: Mencoba program dan melakukan debugging jika ada kesalahan.
 
 MVP (Minimum Viable Product) pada proyek kali ini adalah, memastikan program bisa mendeteksi semua fitur yang diperlukan seperti jarak, aktivitas, posisi pengguna lalu memberikan output seperti peringatan, bunyi dari buzzer, dan mencatat data dalam sekali sesi. 
-
-Fitur lanjutan yang akan saya tambahkan adalah penambahan database, dan alasan saya tidak memasukkannya ke dalam MVP karena masih kurangnya pengetahuan terhadap cakupan materi tersebut. Saya berencana menambahkan AI Agent untuk meng automatisasikan program ini.
 
 3. Apa 
 
@@ -86,6 +84,77 @@ Saat Wi-Fi atau broker clearsky.idv.tw terputus, ESP32 dan backend Python melaku
 Dokumentasi dan uji kasus:
 - [video/demo.mp4](video/demo.mp4)
 - ![Case Study](docs/studycase.png)
+
+6. Panduan Penggunaan
+
+Kebutuhan
+- Python 3.11+ dan [uv](https://docs.astral.sh/uv/)
+- ESP32 dengan MicroPython dan `umqtt.simple` (jika belum ada, jalankan `import mip; mip.install("umqtt.simple")` di papan)
+- Thonny (untuk mengunggah file ke ESP32)
+- Node-RED dengan node Dashboard yang sudah terpasang
+
+Langkah-langkah
+
+**1. Unduh proyek dan pasang dependensi**
+```
+git clone https://github.com/<username-kamu>/<nama-repo>.git
+cd <nama-repo>
+uv sync
+```
+
+**2. Rakit perangkat** sesuai tabel pengawatan di bagian 3.
+
+**3. Atur dan unggah program ESP32**
+```
+cp esp32/wifi_config.example.py esp32/wifi_config.py     (Windows: copy)
+```
+Edit `esp32/wifi_config.py` dengan nama dan sandi WiFi milikmu sendiri (file ini masuk `.gitignore`, jangan pernah di-commit). Lalu unggah `esp32/main.py` dan `esp32/wifi_config.py` ke papan lewat Thonny dan jalankan. Konsol Thonny akan menampilkan `WiFi OK` dan `MQTT OK`.
+
+**4. Jalankan backend Python**
+```
+uv run src/mqtt_backend.py
+```
+Program menanyakan batas jarak aman (tekan Enter untuk default 45 cm), lalu membaca setiap jarak yang dikirim ESP32, menentukan statusnya, dan mengirim perintah LED dan buzzer kembali. Log disimpan ke `data/log.csv` dan `data/log.json` tiap 10 pembacaan dan saat dihentikan dengan `Ctrl + C`.
+
+Untuk mencoba logikanya tanpa perangkat sama sekali (data simulasi):
+```
+uv run src/main.py
+```
+
+**5. Impor flow Node-RED**
+Buka Node-RED, pilih Menu → Import, pilih `node-red/flow.json`, klik Deploy, lalu buka dashboard di `http://localhost:1880/ui`.
+
+**6. Uji coba**
+Dekatkan tanganmu ke sensor dan amati perubahan warna LED.
+
+| Jarak (batas aman = 45 cm) | Status | LED RGB | Buzzer |
+| :--- | :--- | :--- | :--- |
+| di atas 55 cm | `ok` | hijau | mati |
+| 45 sampai 55 cm | `near` | biru | mati |
+| di bawah 45 cm | `too_close` | merah (berkedip) | berbunyi |
+| di luar 2 sampai 400 cm, atau tidak ada pembacaan | `out_of_range` / `invalid_reading` | mati | mati |
+
+Variabel lingkungan (opsional)
+| Variabel | Nilai default |
+| :--- | :--- |
+| `MQTT_BROKER` | `mqtt.clearsky.idv.tw` |
+| `MQTT_PORT` | `1883` |
+| `MQTT_PREFIX` | `deskguard/115-1/D1529760` |
+| `MQTT_USER`, `MQTT_PASSWORD` | tidak diatur |
+
+7. Masalah dan Pengembangan Lanjutan
+
+Masalah yang dihadapi:
+- Banyaknya spesifikasi; perlu membaca slide proyek dengan saksama.
+- Kode yang cukup rumit; memanfaatkan AI untuk membantu memahami kode tersebut.
+- Detail spesifikasi proyek yang kurang lengkap; meminta AI untuk mencari informasi yang belum tersedia.
+- Keterbatasan waktu; perlu lebih fokus.
+
+Pengembangan di masa mendatang: 
+- Menambahkan agen AI untuk mengotomatisasi program.
+- Menambahkan sistem baterai dan pengisian daya.
+- Menambahkan integrasi penyimpanan.
+- Menambahkan situs web.
 
 8. Penggunaan AI
 
