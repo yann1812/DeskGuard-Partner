@@ -18,6 +18,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Video
+video/demo.mp3
+
 # Project runtime data
 data/
 
