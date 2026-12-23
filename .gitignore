@@ -20,6 +20,7 @@ __pycache__/
 
 # Video
 video/demo.mp3
+video/demo_nosubs.mp4
 
 # Project runtime data
 data/
