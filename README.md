@@ -4,6 +4,9 @@
 
 # DeskGuard Partner
 
+# Repository
+(https://github.com/yann1812/DeskGuard-Partner)
+
 DeskGuard Partner is a program that detects movement, screen time, and activity while using a laptop, identifies movements that could negatively affect us, and issues alerts.
 
 1. Why
