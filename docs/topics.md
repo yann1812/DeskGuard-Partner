@@ -9,7 +9,7 @@
 
 | Topic | Direction | QoS | Retain | Description & Function |
 | :--- | :--- | :---: | :---: | :--- |
-| `D1529760/aita/esp32/hcsr04` | ESP32 → Broker → Python backend & Node-RED | `0` | `false` | Ultrasonic distance (cm) every second, with the status, LED color, and buzzer action decided by the ESP32, and the session elapsed time. |
+| `D1529760/aita/esp32/sensor` | ESP32 → Broker → Python backend & Node-RED | `0` | `false` | Ultrasonic distance (cm) every second, with the status, LED color, and buzzer action decided by the ESP32, and the session elapsed time. |
 | `D1529760/aita/esp32/esp32` | ESP32 (and its LWT) → Broker → Python & Node-RED | `1` | `true` | Node online/offline state. The ESP32 publishes `online: true` after connecting, and the broker publishes `online: false` (Last Will) when the ESP32 disconnects unexpectedly. |
 
 There are no command topics for the buzzer or the RGB LED. The ESP32 decides the status and drives the LED and buzzer itself (see the design decision below).

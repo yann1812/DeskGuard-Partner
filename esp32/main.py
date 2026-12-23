@@ -11,10 +11,10 @@ T_ESP32 = PREFIX + "/esp32"
 SAFE_CM = 45.0         # closer than this = too_close
 WARN_MARGIN_CM = 10.0  # from SAFE_CM up to SAFE_CM + this = near
 
-REST_INTERVAL_SEC = 60 * 60  
-REST_ALERT_SEC = 4         # total durasi peringatan istirahat
-REST_BEEP_SEC = 0.10          # durasi bunyi buzzer sekali
-PUBLISH_INTERVAL_MS = 1000   # kirim payload MQTT tiap 1 detik
+REST_INTERVAL_SEC = 60 * 60  #1 hours
+REST_ALERT_SEC = 4         
+REST_BEEP_SEC = 0.10          
+PUBLISH_INTERVAL_MS = 1000   
 
 # status -> (LED mode, LED color, buzzer_action)
 STATUS_STYLE = {
